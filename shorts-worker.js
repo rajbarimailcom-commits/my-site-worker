@@ -79,7 +79,7 @@ async function renderFrames(browser, url, dir, total, D) {
   await Promise.all(Array.from({ length: PAR }, worker));
 }
 
-async function api(u, opt) { const r = await fetch(u, opt); const t = await r.text(); try { return JSON.parse(t); } catch (e) { throw new Error('API ' + r.status + ': ' + t.slice(0, 160)); } }
+async function api(u, opt = {}) { const r = await fetch(u, { ...opt, headers: { 'User-Agent': UA, Accept: 'application/json, text/plain, */*', 'Accept-Language': 'en-US,en;q=0.9', ...(opt.headers || {}) } }); const t = await r.text(); try { return JSON.parse(t); } catch (e) { throw new Error('API ' + r.status + ': ' + t.slice(0, 160)); } }
 
 async function doJob(browser, job) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sv_'));
