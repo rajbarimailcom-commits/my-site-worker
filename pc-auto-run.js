@@ -20,7 +20,16 @@ const clean = s => String(s).replace(/(key|auto|token)=[^&\s"']+/gi, '$1=***').s
         if (j.post_id) { busy = true; last = Date.now(); console.log('claimed post', j.post_id); }
         else console.log('nothing to share');
       }
-      if (u.includes('mahamudfutureit-photocard/')) console.log('card page', r.status());
+      if (u.includes('mahamudfutureit-photocard/')) {
+        console.log('card page', r.status(), r.request().resourceType());
+        if (r.request().resourceType() === 'document') {
+          const h = await r.text();
+          const t = h.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+          console.log('card html: length', h.length, '| auto script:', h.includes('auto: '), '| html2canvas tag:', h.includes('html2canvas.min.js'), '| ends with </html>:', /<\/html>\s*$/i.test(h));
+          console.log('card text start:', clean(t.slice(0, 160)));
+          console.log('card html end:', clean(h.slice(-160).replace(/\s+/g, ' ')));
+        }
+      }
       if (u.includes('social-publish.php')) console.log('publish result', r.status(), clean(await r.text()));
       if (u.includes('pc-auto/done')) { busy = false; last = Date.now(); console.log('done reported'); }
     } catch (e) { console.log('read error:', clean(e.message)); }
